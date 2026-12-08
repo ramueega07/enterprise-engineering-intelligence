@@ -1,0 +1,64 @@
+[project]
+name = "eeip-backend"
+version = "0.1.0"
+description = "EEIP backend: one Python project with API and worker entrypoints (D1)"
+requires-python = "==3.14.10"          # docs/TECH_DECISIONS.md §1.3 — intentional exact patch pin
+dependencies = [
+  "fastapi==0.165.0",
+  "starlette==1.10.0",
+  "pydantic==2.14.4",
+  "sqlalchemy[asyncio]==2.0.58",       # P-6 (2.1 blocked by OTel instrumentation, TECH_DECISIONS §5)
+  "asyncpg==0.32.0",                   # only database driver (no psycopg)
+  "alembic==1.20.1",
+  "celery[redis]==5.7.0",
+  "kombu==5.7.0",
+  "redis==8.2.0",
+  "uvicorn==0.54.0",
+  "httpx==0.28.1",                     # production and tests; no httpx2 (P-6)
+  "httpcore==1.0.9",
+  "opentelemetry-sdk==1.45.2",
+  "opentelemetry-instrumentation-fastapi==0.66b2",
+  "opentelemetry-instrumentation-celery==0.66b2",
+  "opentelemetry-instrumentation-sqlalchemy==0.66b2",
+  "opentelemetry-instrumentation-httpx==0.66b2",
+]
+
+[dependency-groups]
+dev = [
+  "ruff==0.17.6",
+  "pyright==1.1.414",                  # only type checker (no mypy)
+  "pytest==9.2.0",
+  "pytest-asyncio==1.5.0",
+  "testcontainers==4.15.0",            # testcontainers.community.postgres; Ryuk enabled (TECH_DECISIONS §1.6)
+]
+
+[tool.uv]
+package = false                         # no build backend needed; code runs from src/ via PYTHONPATH
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF"]
+ignore = ["S101"]                      # assert is used in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S108", "S603", "S607"]
+"alembic/**" = ["S608"]
+
+[tool.pyright]
+include = ["src", "tests", "alembic"]
+extraPaths = ["src"]
+pythonVersion = "3.14"
+typeCheckingMode = "standard"
+reportMissingTypeStubs = false
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+markers = ["integration: needs Docker (testcontainers)"]

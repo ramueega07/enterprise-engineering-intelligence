@@ -1,0 +1,11 @@
+# Build context for the web image is the repository root; send only what it needs.
+**
+!package.json
+!pnpm-workspace.yaml
+!pnpm-lock.yaml
+!apps/web/**
+!packages/api-client/**
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+apps/web/next-env.d.ts

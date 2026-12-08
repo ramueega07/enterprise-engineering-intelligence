@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# docs/TECH_DECISIONS.md §1.5 — no dependency build script is approved.
+allowBuilds:
+  "@parcel/watcher": false # explicitly denied; any other build script needs a separate approval
